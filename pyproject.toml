@@ -18,19 +18,19 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest==9.2.0",
-    "ty==0.0.104",
+    "ty==0.0.114",
 ]
 lint = [
-    "ruff==0.17.5",
+    "ruff==0.17.6",
 ]
 
 [dependency-groups]
 dev = [
     "pytest==9.2.0",
-    "ty==0.0.104",
+    "ty==0.0.114",
 ]
 lint = [
-    "ruff==0.17.5",
+    "ruff==0.17.6",
 ]
 docs = [
     "mkdocs>=1.6.1",
