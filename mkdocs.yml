@@ -7,6 +7,8 @@ theme:
   logo: img/favicon.ico
   #name: readthedocs
   variant: classic
+  
+  # dark/light mode setup
   palette:
     # Palette toggle for automatic mode
     - media: "(prefers-color-scheme)"
@@ -29,19 +31,24 @@ theme:
         name: Switch to system preference
 
   features:
+    # enable instant page switches
     - navigation.instant
     - navigation.tracking
 
+    # layout for the sidebar
     - navigation.sections
     - navigation.expand
     - navigation.path
     - toc.follow
     - toc.integrate
 
+    # enable footer customization
     - navigation.footer
 
+    # search settings
     - search.highlight
 
+    # automatic links to markdown source
     - content.action.edit # Edit this page
     - content.action.view  # View source of this page
 
