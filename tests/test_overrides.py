@@ -1,12 +1,30 @@
+#!/usr/bin/env python
+#
+# stellaris_mod_deploy_action is a custom tool to aid in updating Stellaris mods.
+# Copyright (C) 2024 Aerolfos
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License
+# as published by the Free Software Foundation, either version 3 of the License,
+# or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+# without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+# See the GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along with this program.
+# If not, see https://www.gnu.org/licenses/.
+"""Testing override methods."""
+
 from pathlib import Path
 
 import methods.override_methods as om
 
 
 def test_override_class(
-        override_test_folder_path: Path,
-        expected_test_override_dict: dict[str, str],
-        expected_test_overridden_params_dict: dict[str, bool],
+    override_test_folder_path: Path,
+    expected_test_override_dict: dict[str, str],
+    expected_test_overridden_params_dict: dict[str, bool],
 ) -> None:
     # test reading an override file
     overrides = om.OverrideClass(override_test_folder_path, debug_level="INFO")
@@ -38,8 +56,7 @@ def test_override_class(
     assert descriptor_override_remote_file_id == "314159265"
 
     overriden_params_dict = overrides.overriden_params
-    for override_key, test_key in zip(overriden_params_dict.keys(), expected_test_overridden_params_dict.keys(),
-                                      strict=True):
+    for override_key, test_key in zip(overriden_params_dict.keys(), expected_test_overridden_params_dict.keys(), strict=True):
         assert override_key == test_key, f"Mismatching extracted key vs test key: {override_key} =/= {test_key}"
         assert overriden_params_dict[override_key] == expected_test_overridden_params_dict[test_key], (
             f"Mismatching override active value vs test value: \
