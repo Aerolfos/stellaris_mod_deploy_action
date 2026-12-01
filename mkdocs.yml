@@ -2,10 +2,60 @@
 site_name: "Stellaris Mod Deploy Tool"
 site_url: https://Aerolfos.github.io/stellaris_mod_deploy_action/
 theme:
-  name: readthedocs
+  language: en
+  favicon: img/favicon.ico
+  logo: img/favicon.ico
+  #name: readthedocs
+  variant: classic
+  palette:
+    # Palette toggle for automatic mode
+    - media: "(prefers-color-scheme)"
+      toggle:
+        icon: lucide/sun-moon
+        name: Switch to light mode
+
+    # Palette toggle for light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: lucide/sun
+        name: Switch to dark mode
+
+    # Palette toggle for dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: lucide/moon
+        name: Switch to system preference
+
+  features:
+    - navigation.instant
+    - navigation.tracking
+
+    - navigation.sections
+    - navigation.expand
+    - navigation.path
+    - toc.follow
+    - toc.integrate
+
+    - navigation.footer
+
+    - search.highlight
+
+    - content.action.edit # Edit this page
+    - content.action.view  # View source of this page
+
+  copyright: "Copyright &copy; 2024 Aerolfos"
+  extra:
+    generator: true
+
+plugins:
+  - search:
+      enabled: true
 
 repo_url: https://github.com/Aerolfos/stellaris_mod_deploy_action
 site_description: "GitHub actions setup to automate deploying Stellaris mods"
+repo_name: stellaris_mod_deploy_action
 
 edit_uri_template: "blob/main/docs/{path}"
 
@@ -22,8 +72,8 @@ nav:
   - Miscellaneous:
       - Potential tool features: Miscellaneous/potential_tool_features.md
   - About:
-      Readme: "https://github.com/Aerolfos/stellaris_mod_deploy_action/blob/main/README.md"
-      License: "https://github.com/Aerolfos/stellaris_mod_deploy_action/blob/main/LICENSE"
+      - Readme: "https://github.com/Aerolfos/stellaris_mod_deploy_action/blob/main/README.md"
+      - License: "https://github.com/Aerolfos/stellaris_mod_deploy_action/blob/main/LICENSE"
 
 markdown_extensions:
   - toc:
