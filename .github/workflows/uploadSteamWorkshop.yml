@@ -35,7 +35,10 @@ permissions:
 
 jobs:
   jobSteamWorkshopUpload:
-    runs-on: ubuntu-latest
+    # Pinned to ubuntu-24.04: ubuntu-26.04 is broken for steamcmd because of obscure upstream reasons
+    # See https://github.com/steamcmd/docker/issues/93 and links therein
+    runs-on: ubuntu-24.04 # Image to run the worker on.
+    #runs-on: ubuntu-latest
     # docker container with steamcmd set up
     container:
       image: steamcmd/steamcmd:ubuntu
