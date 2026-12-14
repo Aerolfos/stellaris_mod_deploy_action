@@ -20,6 +20,8 @@ from pathlib import Path
 
 import pytest
 
+from methods.input_methods import DescriptorDict  # noqa: TC001 false positive, testing uses
+
 
 @pytest.fixture
 def input_truey_strings() -> tuple:
@@ -47,8 +49,8 @@ def descriptor_test_file_path() -> Path:
 
 
 @pytest.fixture
-def expected_test_descriptor_dict() -> dict[str, str | list[str]]:
-    return {
+def expected_test_descriptor_dict() -> DescriptorDict:
+    desc_dict: DescriptorDict = {
         "name": "test name",
         "version": "v0.2.3",
         "tags": ["Test1", "Test2", "Test3"],
@@ -57,10 +59,11 @@ def expected_test_descriptor_dict() -> dict[str, str | list[str]]:
         "path": "mod/test/test",
         "remote_file_id": "11111",
     }
+    return desc_dict
 
 
 @pytest.fixture
-def input_test_descriptor_dict(expected_test_descriptor_dict: dict[str, str]) -> dict[str, str]:
+def input_test_descriptor_dict(expected_test_descriptor_dict: DescriptorDict) -> DescriptorDict:
     return expected_test_descriptor_dict
 
 
@@ -133,6 +136,38 @@ def expected_double_modified_changelog_file_str() -> str:
 ---
 
 [Older versions]
+"""
+    return test_str
+
+
+@pytest.fixture
+def input_example_changelog_entry_str() -> str:
+    test_str = """---
+## [ModName Version `v1.2.3`](https://github.com/test/releases/tag/v1.2.3):
+- Latest
+- Change
+- Entries
+---"""
+    return test_str
+
+
+@pytest.fixture
+def expected_release_note_str() -> str:
+    test_str = """## Supports Stellaris version: `None`
+
+## Installation
+
+[Instructions can be found here.](https://github.com/Aerolfos/stellaris_mod_deploy_action/wiki/Mod-Installation)
+
+---
+## [ModName Version `v1.2.3`](https://github.com/test/releases/tag/v1.2.3):
+- Latest
+- Change
+- Entries
+---
+
+## Past change notes
+[Can be found here.](../main/CHANGELOG.md)
 """
     return test_str
 

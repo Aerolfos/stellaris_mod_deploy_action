@@ -23,6 +23,7 @@ from pathlib import Path
 
 import pytest
 
+import constants_and_overrides as cao
 import methods.input_methods as im
 
 
@@ -61,8 +62,8 @@ def test_parse_descriptor_to_dict(
         for file_key, test_key in zip(result.keys(), expected_result.keys(), strict=True):
             error_msg = f"Mismatching extracted key vs test key: {file_key} =/= {test_key}"
             assert file_key == test_key, error_msg
-            error_msg = f"Mismatching extracted value vs test value: {result[file_key]} =/= {expected_result[test_key]}"
-            assert result[file_key] == expected_result[test_key], error_msg
+            error_msg = f"Mismatching extracted value vs test value: {result[file_key]} =/= {expected_result[test_key]}"  # ty: ignore[non-literal-typed-dict-key]
+            assert result[file_key] == expected_result[test_key], error_msg  # ty: ignore[non-literal-typed-dict-key]
 
         error_msg = f"Failed to match descriptor {test_path} to test \nOutput dict was: \n{result} \
             \nShould have been: \n{expected_result}"
@@ -72,7 +73,7 @@ def test_parse_descriptor_to_dict(
 
 
 def test_create_descriptor_file(
-    input_test_descriptor_dict: dict[str, str],
+    input_test_descriptor_dict: im.DescriptorDict,
     tmp_path: Path,
     descriptor_test_file_path: Path,
 ) -> None:
@@ -296,7 +297,7 @@ def helper_search_and_replace_file_asserts(
     return True
 
 
-def test_search_and_replace_in_file(  # noqa: PLR0913
+def test_search_and_replace_in_file(  # noqa: PLR0913, PLR0917
     tmp_path: Path,
     input_example_changelog_file_str: str,
     input_example_versions_file_str: str,
@@ -307,10 +308,11 @@ def test_search_and_replace_in_file(  # noqa: PLR0913
     output_file_path: Path = tmp_path / "test.txt"
     output_file_path.write_text(input_example_changelog_file_str)
 
+    # this indirectly tests whether overrifes is working too
     # changelog entry with WIP
-    changelog_search_pattern: str = r"(^---\n)(##\s)(.+?\s`)WIP(`)(:\n)(.*?)(^---$)"
+    changelog_search_pattern: str = cao.changelog_search_pattern
     # changelog entry with version and a link added
-    default_versioned_changelog_entry_search_pattern: str = r"(^---\n)(##\s)(\[.+?\s`)({})(`)(\]\(.+?\))(:\n)(.*?)(^---$)"
+    default_versioned_changelog_entry_search_pattern: str = cao.versioned_changelog_entry_search_pattern
 
     updated_mod_version: str = "v1.2.3"
     github_release_link: str = f"https://github.com/test/releases/tag/{updated_mod_version}"
@@ -412,8 +414,8 @@ def test_search_and_replace_in_file(  # noqa: PLR0913
         # arguments dont really matter
         retrieved_file_str, new_file_str = im.search_and_replace_in_file(
             output_file_path,
-            "search",
-            ["replace1", "replace2"],
+            pattern="search",
+            replacestr=["replace1", "replace2"],
             skip_regex_replace=False,
             return_old_str=True,
         )
@@ -422,8 +424,8 @@ def test_search_and_replace_in_file(  # noqa: PLR0913
         # error from wrong types
         retrieved_file_str, new_file_str = im.search_and_replace_in_file(
             output_file_path,
-            10,  # ty: ignore wrong arg on purpose
-            ["replace1", "replace2"],
+            pattern=10,  # ty: ignore wrong arg on purpose
+            replacestr=["replace1", "replace2"],
             skip_regex_replace=False,
             return_old_str=True,
         )
@@ -432,8 +434,8 @@ def test_search_and_replace_in_file(  # noqa: PLR0913
         # error from wrong types
         retrieved_file_str, new_file_str = im.search_and_replace_in_file(
             output_file_path,
-            "search",
-            10,  # ty: ignore wrong arg on purpose
+            pattern="search",
+            replacestr=10,  # ty: ignore wrong arg on purpose
             skip_regex_replace=False,
             return_old_str=True,
         )
@@ -441,21 +443,75 @@ def test_search_and_replace_in_file(  # noqa: PLR0913
     return None
 
 
-def test_generate_with_template_file(tmp_path: Path, input_example_changelog_file_str: str) -> None:
-    # TODO: implement
-    output_file_path = tmp_path / "test.txt"
-    output_file_path.write_text(input_example_changelog_file_str)
+def test_generate_with_template_file(
+    tmp_path: Path, input_example_changelog_entry_str: str, expected_release_note_str: str
+) -> None:
+    template_file_path = Path("templates/") / cao.release_note_template_filename
 
-    default_regex_version_pattern = r"^v?\s?(?:(?:\d{1,9}|\*)\.){2}(?:\d{1,9}|\*)"
+    # test_file_path = tmp_path / "test_template.txt"
+    # test_file_path.write_text(input_example_changelog_file_str)
+
+    output_file_path = tmp_path / "test.txt"
 
     # pattern
-    supported_stellaris_version_display = "3.14.x"
-    new_version_line = f"\\g<1>{supported_stellaris_version_display}\\g<2>"
+    template_search_pattern = cao.template_search_pattern
 
-    # test skip
-    im.generate_with_template_file(
-        output_file_path, output_file_path, default_regex_version_pattern, new_version_line, skip_regex_replace=True
+    # test skip, still writes a file
+    file_contents = im.generate_with_template_file(
+        template_file_path,
+        output_file_path,
+        template_search_pattern,
+        replacestr=input_example_changelog_entry_str,
+        skip_regex_replace=True,
     )
+
+    assert template_file_path.read_text() == output_file_path.read_text()
+    assert file_contents == output_file_path.read_text()
+
+    # test template write
+    file_contents = im.generate_with_template_file(
+        template_file_path,
+        output_file_path,
+        template_search_pattern,
+        replacestr=input_example_changelog_entry_str,
+        skip_regex_replace=False,
+    )
+
+    assert expected_release_note_str == output_file_path.read_text()
+    assert file_contents == output_file_path.read_text()
+
+    # test incompatible pattern and string types
+    with pytest.raises(TypeError):
+        # error from multiple replacements to one pattern
+        # arguments dont really matter
+        _new_file_str = im.generate_with_template_file(
+            template_file_path,
+            output_file_path,
+            pattern="search",
+            replacestr=["replace1", "replace2"],
+            skip_regex_replace=False,
+        )
+
+    with pytest.raises(TypeError):
+        # error from wrong types
+        _new_file_str = im.generate_with_template_file(
+            template_file_path,
+            output_file_path,
+            pattern=10,  # ty: ignore wrong arg on purpose
+            replacestr=["replace1", "replace2"],
+            skip_regex_replace=False,
+        )
+
+    with pytest.raises(TypeError):
+        # error from wrong types
+        _new_file_str = im.generate_with_template_file(
+            template_file_path,
+            output_file_path,
+            pattern="search",
+            replacestr=10,  # ty: ignore wrong arg on purpose
+            skip_regex_replace=False,
+        )
+
     return None
 
 
