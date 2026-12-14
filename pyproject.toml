@@ -5,9 +5,7 @@ requires-python = "== 3.13.*"
 license = "GPL-3.0-or-later"
 readme = "README.md"
 
-authors = [
-    { name = "Aerolfos" },
-]
+authors = [{ name = "Aerolfos" }]
 
 dependencies = [
     # no dependencies, only use std lib unless developing
@@ -16,22 +14,12 @@ dependencies = [
 # dependency groups is uv-specific and not (yet) supported by dependabot so packages are not included in updates
 # support is "Soon(TM)"
 [project.optional-dependencies]
-dev = [
-    "pytest==9.2.0",
-    "ty==0.0.115",
-]
-lint = [
-    "ruff==0.17.6",
-]
+dev = ["pytest==9.2.0", "ty==0.0.115"]
+lint = ["ruff==0.17.6"]
 
 [dependency-groups]
-dev = [
-    "pytest==9.2.0",
-    "ty==0.0.115",
-]
-lint = [
-    "ruff==0.17.6",
-]
+dev = ["pytest==9.2.0", "ty==0.0.115"]
+lint = ["ruff==0.17.6"]
 docs = [
     #"mkdocs>=1.6.1",
     #"mkdocs-material>=9.8.1",
@@ -52,7 +40,9 @@ exclude-newer = "24 hours" # cooldown for dependencies, hopefully avoid the wors
 line-length = 128
 indent-width = 4
 
-target-version = "py313"
+target-version = "py314"
+
+exclude = [".venv", "**/__init__.py"]
 
 [tool.ruff.lint]
 select = ["ALL", "D101", "RET502"]
@@ -90,7 +80,5 @@ skip-magic-trailing-comma = false
 line-ending = "auto"
 
 [tool.pytest.ini_options]
-testpaths = [
-    "tests",
-]
+testpaths = ["tests"]
 pythonpath = ["."]
