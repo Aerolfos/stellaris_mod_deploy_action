@@ -106,7 +106,7 @@ except KeyError as err:
 
 # versioning
 try:
-    mod_version: str = descriptor_dict["version"]  # ty:ignore[invalid-assignment] version is always a str
+    mod_version: str = descriptor_dict["version"]
 except KeyError as err:
     msg = "Mod version is missing or incomplete, must have version in descriptor for this tool"
     raise ValueError(msg) from err
@@ -194,6 +194,8 @@ if use_changelog:
         flags=re.IGNORECASE | re.MULTILINE | re.DOTALL,
     )
 
+    ## maybe this should be a function, for reuse
+
 else:
     change_note = f"""[h2][url={github_release_link}]{mod_title}: [b]{mod_version}[/b][/url][/h2]
     Supports Stellaris version: [b]{supported_stellaris_version_display}[/b]
@@ -260,9 +262,20 @@ def steamcmd_run(command: str, timeout_time: int = 60) -> int:
     Function to run steamcmd
 
     Only exists to avoid having to retype error handling twice. That's it.
+
+    As Ruff reports, the subprocess methods here are open to shell injection,
+    and by manipulating paths you could in theory execute arbitrary shell commands.
+    On the github runner which already allows arbitrary shell commands with untrusted input.
+
+    For the places this script is meant to be run, with a full ubuntu VM, shell access, and a Python script,
+    you can already do pretty much whatever you want. A contributor to the repo could use the commands/scripts to print out
+    the build account credentials... but they could also just look in the secrets tab on GitHub for that.
+    So once again, DO NOT USE YOUR OWN STEAM ACCOUNT FOR THIS ACTION.
     """
     try:
-        output = subprocess.run(args=command, shell=True, check=True, timeout=timeout_time)
+        output = subprocess.run(args=command, shell=True, check=True, timeout=timeout_time)  # noqa: S602
+        # steamcmd is weird. it uses + instead of - for arguments, and won't work with subprocess without direct shell access.
+        # Yes I've tested it, on the actual github runners.
         print(output)
 
     except subprocess.TimeoutExpired as err:
@@ -280,7 +293,7 @@ def steamcmd_run(command: str, timeout_time: int = 60) -> int:
 
         log_dir_path = steam_home_dir_path / "logs"
         log_command = ["ls", "-Ralph", log_dir_path]
-        output = subprocess.run(args=log_command, check=False)
+        output = subprocess.run(args=log_command, check=False)  # noqa: S603 see function docstring
         print(output)
 
         if log_dir_path.is_dir():

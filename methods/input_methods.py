@@ -21,7 +21,20 @@ import os
 import re
 import zipfile
 from pathlib import Path
-from typing import overload
+from typing import NotRequired, TypedDict, cast, overload
+
+
+class DescriptorDict(TypedDict):
+    """For annotating what an expected Paradox descriptor.mod derived dict looks like"""
+
+    name: str  # mod name
+    version: str  # mod's own version (NOT stellaris')
+    tags: list[str]  # tags for workshop
+    picture: str  # path to thumbnail file
+    supported_version: str  # game version supported by this mod
+    path: str  # path to the mod's files
+    remote_file_id: str  # workshop ID, in the link
+    dependencies: NotRequired[list[str]]  # dependencies for this mod, listed by mod `name`
 
 
 def str2bool(v: str | None) -> bool:
@@ -79,7 +92,7 @@ def get_env_variable(env_var_name: str, default=None, debug_level: str = "INFO")
     return env_var
 
 
-def parse_descriptor_to_dict(descriptor_file_path: Path, debug_level: str = "SILENT") -> dict[str, str | list[str]]:
+def parse_descriptor_to_dict(descriptor_file_path: Path, debug_level: str = "SILENT") -> DescriptorDict:
     """
     Creates a dict of entries from a paradox descriptor.mod file
 
@@ -105,7 +118,7 @@ def parse_descriptor_to_dict(descriptor_file_path: Path, debug_level: str = "SIL
 
     Returns
     -------
-    descriptor_dict : dict[str: str | list[str]]
+    descriptor_dict : DescriptorDict (see above)
         A Python-appropriate representation of the key-value content that was in the descriptor file.
         See tests for examples, like `expected_test_descriptor_dict` in `conftest.py`.
 
@@ -236,10 +249,12 @@ def parse_descriptor_to_dict(descriptor_file_path: Path, debug_level: str = "SIL
         print("Finished parsing")
         print(f"result = {descriptor_dict}")
 
+    descriptor_dict: DescriptorDict = cast("DescriptorDict", descriptor_dict)
+
     return descriptor_dict
 
 
-def create_descriptor_file(descriptor_dict: dict, descriptor_file_path: Path) -> None:
+def create_descriptor_file(descriptor_dict: DescriptorDict, descriptor_file_path: Path) -> None:
     """
     Creates a paradox `descriptor.mod` file from a dictionary
 

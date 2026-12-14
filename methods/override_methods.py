@@ -42,12 +42,18 @@ class OverrideClass:
         """Class instance top-level setting, whether overrides were found"""
 
         self.override_dict: dict[str, str | list[str]] = {}
-        """Output dict from the overrides parsing, contains all current override values for this class instance"""
+        """Output dict from the overrides parsing, contains all current override values for this class instance
+
+        Creating this dict double dips on the parser, so that users can use the descriptor.mod format for overrides.
+        The possible keys are in `.github/overrideable_parameters.json`.
+        """
 
         if override_file_path.exists():
             self.overrides_enabled = True
-            self.override_dict: dict[str, str | list[str]] = parse_descriptor_to_dict(
-                override_file_path, debug_level=debug_level
+            # reuse descriptor.mod format
+            self.override_dict = parse_descriptor_to_dict(  # ty: ignore[invalid-assignment]
+                override_file_path,
+                debug_level=debug_level,
             )
 
         self.overriden_params: dict[str, bool] = {}
@@ -90,6 +96,7 @@ class OverrideClass:
             return parameter_default
         else:
             try:
+                # error handling included, dict indexing will work
                 parameter: str | list[str] = self.override_dict[f"{parameter_name}_override"]
                 self.overriden_params[parameter_name] = True
                 # convert str read in from file to appropriate python type based on what the default param is supplied as
