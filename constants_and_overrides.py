@@ -21,6 +21,7 @@ Should be ran first, as an import.
 
 ### Imports ###
 import json
+import os
 from pathlib import Path
 
 from methods.input_methods import get_env_variable
@@ -57,8 +58,8 @@ default_manifest_file_name = "manifest.vdf"
 
 ## Paths
 mod_folder_name: str | None = get_env_variable("modFolderName", None, debug_level=debug_level)
-# bypass if file ran directly as a standalone
-if __name__ == "__main__":
+# bypass if file ran directly as a standalone, or as part of a test
+if __name__ == "__main__" or os.environ.get("PYTEST_VERSION") is not None:
     mod_folder_name = "Placeholder"
 
 if not mod_folder_name:
@@ -144,7 +145,7 @@ default_template_insert_version_pattern = r"(##\s)(Supports Stellaris version:\s
 # this pattern will search the arbitrary, already linked entries, and extract changes for one specific mod version
 # note the {}, for use with .format to insert a version number to search for
 # just paste this in regex101.com don't try to understand the regex directly
-default_versioned_changelog_entry_search_pattern = r"(^---\n)(##\s)(\[.+?\s`){}(`)(\]\(.+?\))(:\n)(.*?)(^---$)"
+default_versioned_changelog_entry_search_pattern = r"(^---\n)(##\s)(\[.+?\s`)({})(`)(\]\(.+?\))(:\n)(.*?)(^---$)"
 # for replacing what is inside the horizontal rules in the workshop changenote template
 default_workshop_template_search_pattern = r"(^\[hr\]\[/hr\]\n)(.+?\n)(^\[hr\]\[/hr\]$)"
 
@@ -222,7 +223,7 @@ else:
 # can supply overrides to the parsed descriptor from the mod github
 descriptor_override_name = Overrides.get_parameter("name", None)
 descriptor_override_version = Overrides.get_parameter("version", None)
-descriptor_override_tags = Overrides.get_parameter("tags", None)
+descriptor_override_tags = Overrides.get_parameter("tags", [])
 descriptor_override_picture = Overrides.get_parameter("picture", None)
 descriptor_override_supported_version = Overrides.get_parameter("supported_version", None)
 descriptor_override_path = Overrides.get_parameter("path", None)
