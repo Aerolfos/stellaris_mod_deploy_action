@@ -7,7 +7,9 @@
 [![Repository License](https://img.shields.io/github/license/aerolfos/stellaris_mod_deploy_action?style=flat&color=brightgreen)](LICENSE)
 <!---[![Discord](https://img.shields.io/discord/739835273969664050?style=flat&label=Discord&logo=discord&logoColor=white&color=7289DA)](https://discord.com/invite/xUrG9wh)--->
 
-This is a custom tool to aid in updating Stellaris mods. It only makes sense to use this tool if you structure mods similarly, see [this page about mod structure](https://aerolfos.github.io/stellaris_mod_deploy_action/Tool%20support/expected_mod_structure/).
+This is a custom tool I built to aid in updating Stellaris mods. I use (and like) this tool myself, and it makes sense to release it as open source. However, being built for my own needs there is no guarantee of it working for other mod authors, or of fitting their workflow.
+
+For one, it assumes you structure mods similarly with nested `mod_folder/mod_folder`, see [this page about mod structure for details](https://aerolfos.github.io/stellaris_mod_deploy_action/Tool%20support/expected_mod_structure/).
 
 > [!NOTE]
 > This tool has [the full documentation](https://aerolfos.github.io/stellaris_mod_deploy_action/) hosted on GitHub Pages, see that for details. This README is meant for a quick overview.
@@ -45,7 +47,15 @@ The workflow will take a few seconds to start (reload the actions page to see it
 
 Remember to pull these changes to your local repository, and then upload the mod to the steam workshop.
 
-If you set up automated workshop uploads properly, and added the workshop upload job to the main deployment workflow, the workshop upload should proceed on its own right after the GitHub release has finished. Note that if it's been a while since your last upload, the build account credentials might have expired and will need refreshing. In this case, you should use a separate workflow that only performs the workshop upload after fixing the credentials.
+If you set up automated workshop uploads properly, and added the workshop upload job to the main deployment workflow, the workshop upload should proceed on its own right after the GitHub release has finished.
+
+> [!TIP]
+> If it's been a while since your last upload, the build account credentials might have expired and will need refreshing. This will make the upload action fail, even though a GitHub release has been created. In this case, you should refresh the credentials, then use a separate workflow that only performs the workshop upload. [An example upload workflow](https://github.com/Aerolfos/nod_voice_advisor/blob/main/.github/workflows/manualWorkshopUpload.yml). This does not apply if always using a separate upload, or manually uploading.
+
+After a failed workflow run, restarting that run or starting a fresh run will make a *new* release, and double-bump your version number. This will probably also lead to your changelogs being wrong. Thus why a workshop upload should be done separately.
+
+> [!TIP]
+> If a few months have passed since last release the best course of action is to pre-emptively update your workshop credentials *before* starting a release. This will prevent any authentication failures.
 
 ## License
 Code and documentation are licensed under [GNU GPL v3.0](LICENSE).
