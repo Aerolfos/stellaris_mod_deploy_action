@@ -14,11 +14,11 @@ dependencies = [
 # dependency groups is uv-specific and not (yet) supported by dependabot so packages are not included in updates
 # support is "Soon(TM)"
 [project.optional-dependencies]
-dev = ["pytest==9.2.0", "ty==0.0.115"]
+dev = ["pytest==9.2.0", "ty==1.4.0"]
 lint = ["ruff==0.17.6"]
 
 [dependency-groups]
-dev = ["pytest==9.2.0", "ty==0.0.115"]
+dev = ["pytest==9.2.0", "ty==1.4.0"]
 lint = ["ruff==0.17.6"]
 docs = [
     #"mkdocs>=1.6.1",
