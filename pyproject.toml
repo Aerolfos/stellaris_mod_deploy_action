@@ -15,11 +15,11 @@ dependencies = [
 # support is "Soon(TM)"
 [project.optional-dependencies]
 dev = ["pytest==9.2.0", "ty==0.0.115"]
-lint = ["ruff==0.17.6"]
+lint = ["ruff==0.17.7"]
 
 [dependency-groups]
 dev = ["pytest==9.2.0", "ty==0.0.115"]
-lint = ["ruff==0.17.6"]
+lint = ["ruff==0.17.7"]
 docs = [
     #"mkdocs>=1.6.1",
     #"mkdocs-material>=9.8.1",
