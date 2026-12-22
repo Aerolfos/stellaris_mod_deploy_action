@@ -1,0 +1,59 @@
+name: Workflow testing
+run-name: "GitHub Actions + SteamCMD testing, triggered by ${{ github.actor }} due to ${{ github.event_name }}"
+# this will only run when actions folder is changed, such as by dependabot for updates to actions
+# gives a heads up on credentials expiring but only for the developer's build account
+
+on:
+  push:
+    branches: [main]
+    paths:
+        - ".github/workflows/**"
+  pull_request:
+    paths:
+        - ".github/workflows/**"
+  workflow_dispatch:
+
+# runs testing only on latest commit on main, or once for each pull request
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref_name }}-${{ github.event.pull_request.number || 'direct push' }}
+  cancel-in-progress: true
+
+jobs:
+  job-run-tests:
+    runs-on: ubuntu-24.04
+    container:
+      image: steamcmd/steamcmd:ubuntu
+
+    steps:
+    - name: "Clone repository"
+      uses: actions/checkout@v7.0.1
+
+    - name: "Install uv"
+      uses: astral-sh/setup-uv@v10.3.3
+      with:
+        version: "latest"
+        enable-cache: "auto"
+        activate-environment: true
+
+    - name: "Set up Python"
+      uses: actions/setup-python@v7.1.0
+      with:
+        python-version-file: "pyproject.toml"
+
+    - name: "Install dependencies via uv"
+      #run: uv sync --all-extras --dev # needs dependabot support
+      run: uv sync --all-extras
+
+    - name: "Check for SteamCMD updates, check whether SteamCMD launches"
+      run: |
+        steamcmd +login anonymous +quit
+
+    # run only on commits to main, not pull requests
+    - name: "Test login with credentials, if fail they probably expired"
+      if: github.event_name == 'push' && github.ref_name == 'main'
+      env:
+          steam_username: ${{ secrets.STEAM_DEPLOYMENT_USERNAME }}
+          configVdf: ${{ secrets.STEAM_CONFIG_VDF }}
+      run: |
+        uv run methods/steam_config_setup_login.py
+        steamcmd +login ${{ secrets.STEAM_DEPLOYMENT_USERNAME }} +quit

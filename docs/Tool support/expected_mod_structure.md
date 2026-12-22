@@ -37,4 +37,7 @@ With some automation, there is no need to worry about the difference. Developers
 > [!NOTE]
 > Takeaway: Just ignore the `modname.mod` file.
 
+## Notes about changing mod structure
+You can do this pretty simply in a git commit. But it will break other branches.
+
 [modidlink]: <../General%20Stellaris%20mod%20support/mod_file_locations.md#mod-id-numbers-explanation>
